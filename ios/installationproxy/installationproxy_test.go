@@ -7,6 +7,7 @@ import (
 	"net"
 	"testing"
 
+	"github.com/Masterminds/semver"
 	"github.com/danielpaulus/go-ios/ios"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -69,11 +70,12 @@ func (f *fakeConn) Close() error {
 	return nil
 }
 
-func (f *fakeConn) Read(p []byte) (int, error)  { return f.reader.Read(p) }
-func (f *fakeConn) Write(p []byte) (int, error) { return len(p), f.Send(p) }
-func (f *fakeConn) Writer() io.Writer           { return f }
-func (f *fakeConn) Conn() net.Conn              { return nil }
-func (f *fakeConn) DisableSessionSSL()          {}
+func (f *fakeConn) Read(p []byte) (int, error)        { return f.reader.Read(p) }
+func (f *fakeConn) Write(p []byte) (int, error)       { return len(p), f.Send(p) }
+func (f *fakeConn) Writer() io.Writer                 { return f }
+func (f *fakeConn) Conn() net.Conn                    { return nil }
+func (f *fakeConn) DisableSessionSSL()                {}
+func (f *fakeConn) SetDeviceVersion(v semver.Version) {}
 
 func (f *fakeConn) EnableSessionSsl(ios.PairRecord) error                        { return nil }
 func (f *fakeConn) EnableSessionSslServerMode(ios.PairRecord) error              { return nil }

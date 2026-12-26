@@ -7,6 +7,7 @@ import (
 	"net"
 	"testing"
 
+	"github.com/Masterminds/semver"
 	ios "github.com/danielpaulus/go-ios/ios"
 	"github.com/stretchr/testify/assert"
 	mock "github.com/stretchr/testify/mock"
@@ -172,6 +173,10 @@ func (mock *DeviceConnectionMock) EnableSessionSslServerModeHandshakeOnly(pairRe
 }
 
 func (mock *DeviceConnectionMock) DisableSessionSSL() {
+	mock.Called()
+}
+
+func (mock *DeviceConnectionMock) SetDeviceVersion(version semver.Version) {
 	mock.Called()
 }
 

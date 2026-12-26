@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 
+	"github.com/Masterminds/semver"
 	plist "howett.net/plist"
 )
 
@@ -45,7 +46,17 @@ func startSessionResponsefromBytes(plistBytes []byte) StartSessionResponse {
 // SSL.
 // It returns a StartSessionResponse
 func (lockDownConn *LockDownConnection) StartSession(pairRecord PairRecord) (StartSessionResponse, error) {
-	err := lockDownConn.Send(newStartSessionRequest(pairRecord.HostID, pairRecord.SystemBUID))
+	versionString, err := lockDownConn.GetProductVersion()
+	if err != nil {
+		return StartSessionResponse{}, err
+	}
+	deviceVersion, err := semver.NewVersion(versionString)
+	if err != nil {
+		return StartSessionResponse{}, err
+	}
+	lockDownConn.deviceConnection.SetDeviceVersion(*deviceVersion)
+
+	err = lockDownConn.Send(newStartSessionRequest(pairRecord.HostID, pairRecord.SystemBUID))
 	if err != nil {
 		return StartSessionResponse{}, err
 	}

@@ -6,6 +6,7 @@ import (
 	"net"
 	"testing"
 
+	"github.com/Masterminds/semver"
 	"github.com/danielpaulus/go-ios/ios"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -131,11 +132,12 @@ func (f *fakeHouseArrestConn) Close() error {
 	return nil
 }
 
-func (f *fakeHouseArrestConn) Read(p []byte) (int, error)  { return f.readBuf.Read(p) }
-func (f *fakeHouseArrestConn) Write(p []byte) (int, error) { return len(p), f.Send(p) }
-func (f *fakeHouseArrestConn) Writer() io.Writer           { return f }
-func (f *fakeHouseArrestConn) Conn() net.Conn              { return nil }
-func (f *fakeHouseArrestConn) DisableSessionSSL()          {}
+func (f *fakeHouseArrestConn) Read(p []byte) (int, error)        { return f.readBuf.Read(p) }
+func (f *fakeHouseArrestConn) Write(p []byte) (int, error)       { return len(p), f.Send(p) }
+func (f *fakeHouseArrestConn) Writer() io.Writer                 { return f }
+func (f *fakeHouseArrestConn) Conn() net.Conn                    { return nil }
+func (f *fakeHouseArrestConn) DisableSessionSSL()                {}
+func (f *fakeHouseArrestConn) SetDeviceVersion(v semver.Version) {}
 
 func (f *fakeHouseArrestConn) EnableSessionSsl(ios.PairRecord) error           { return nil }
 func (f *fakeHouseArrestConn) EnableSessionSslServerMode(ios.PairRecord) error { return nil }

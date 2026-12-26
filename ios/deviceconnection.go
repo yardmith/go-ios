@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Masterminds/semver"
 	"github.com/danielpaulus/go-ios/ios/golog"
 )
 
@@ -23,6 +24,7 @@ type DeviceConnectionInterface interface {
 	EnableSessionSslHandshakeOnly(pairRecord PairRecord) error
 	EnableSessionSslServerModeHandshakeOnly(pairRecord PairRecord) error
 	DisableSessionSSL()
+	SetDeviceVersion(version semver.Version)
 	Conn() net.Conn
 	io.ReadWriteCloser
 }
@@ -32,6 +34,7 @@ type DeviceConnectionInterface interface {
 type DeviceConnection struct {
 	c               net.Conn
 	unencryptedConn net.Conn
+	deviceVersion   semver.Version
 }
 
 // TODO: remove the need for this with some refactoring in a follow up PR
@@ -66,6 +69,11 @@ func (conn *DeviceConnectionRWC) EnableSessionSslServerMode(pairRecord PairRecor
 
 // EnableSessionSslServerModeHandshakeOnly implements DeviceConnectionInterface.
 func (conn *DeviceConnectionRWC) EnableSessionSslServerModeHandshakeOnly(pairRecord PairRecord) error {
+	panic("unimplemented")
+}
+
+// SetDeviceVersion implements DeviceConnectionInterface.
+func (conn *DeviceConnectionRWC) SetDeviceVersion(version semver.Version) {
 	panic("unimplemented")
 }
 
@@ -269,6 +277,10 @@ func (conn *DeviceConnection) EnableSessionSslHandshakeOnly(pairRecord PairRecor
 		return err
 	}
 	return nil
+}
+
+func (conn *DeviceConnection) SetDeviceVersion(version semver.Version) {
+	conn.deviceVersion = version
 }
 
 func (conn *DeviceConnection) createClientTLSConn(pairRecord PairRecord) (*tls.Conn, error) {
