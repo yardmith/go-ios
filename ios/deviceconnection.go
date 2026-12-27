@@ -296,6 +296,19 @@ func (conn *DeviceConnection) createClientTLSConn(pairRecord PairRecord) (*tls.C
 		Certificates:       []tls.Certificate{cert5},
 		ClientAuth:         tls.NoClientCert,
 	}
+	majorVersion := conn.deviceVersion.Major()
+	// In order for really old iOS to work, we have to use older versions of TLS, along with older ciphers.
+	if majorVersion >= 5 && majorVersion <= 7 {
+		conf.MinVersion = tls.VersionTLS11
+		conf.MaxVersion = tls.VersionTLS11
+		conf.CipherSuites = []uint16{tls.TLS_RSA_WITH_AES_256_CBC_SHA}
+	} else if majorVersion >= 2 && majorVersion <= 4 {
+		conf.MinVersion = tls.VersionTLS10
+		conf.MaxVersion = tls.VersionTLS10
+		// RC4 is used for iOS <= 4 because Go splits records for TLS 1.0 by default, which causes issues
+		// on these versions. This doesn't occur for stream ciphers like RC4.
+		conf.CipherSuites = []uint16{tls.TLS_RSA_WITH_RC4_128_SHA}
+	}
 
 	tlsConn := tls.Client(conn.c, conf)
 	err = tlsConn.Handshake()
