@@ -298,7 +298,7 @@ func (conn *DeviceConnection) createClientTLSConn(pairRecord PairRecord) (*tls.C
 	}
 	majorVersion := conn.deviceVersion.Major()
 	// In order for really old iOS to work, we have to use older versions of TLS, along with older ciphers.
-	if majorVersion >= 5 && majorVersion <= 7 {
+	if majorVersion >= 5 && majorVersion <= 8 {
 		conf.MinVersion = tls.VersionTLS11
 		conf.MaxVersion = tls.VersionTLS11
 		conf.CipherSuites = []uint16{tls.TLS_RSA_WITH_AES_256_CBC_SHA}
