@@ -48,7 +48,9 @@ func startSessionResponsefromBytes(plistBytes []byte) StartSessionResponse {
 func (lockDownConn *LockDownConnection) StartSession(pairRecord PairRecord) (StartSessionResponse, error) {
 	versionString, err := lockDownConn.GetProductVersion()
 	if err != nil {
-		return StartSessionResponse{}, err
+		// iPhone OS 2.x and below don't support getting the ProductVersion before encrypting the connection,
+		// so if it failed, we're probably on <= 2.x.
+		versionString = "2.0"
 	}
 	deviceVersion, err := semver.NewVersion(versionString)
 	if err != nil {
