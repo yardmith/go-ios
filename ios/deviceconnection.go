@@ -3,6 +3,7 @@ package ios
 import (
 	"crypto/tls"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -313,6 +314,11 @@ func (conn *DeviceConnection) createClientTLSConn(pairRecord PairRecord) (*tls.C
 	tlsConn := tls.Client(conn.c, conf)
 	err = tlsConn.Handshake()
 	if err != nil {
+		if strings.Contains(err.Error(), "version 300") {
+			// iPhone OS 1.x demands SSL 3.0, which Go completely dropped support for.
+			// We detect if the device wants to use SSL 3.0, and can assume it's on 1.x if so.
+			err = errors.New("iPhone OS 1.x is not supported")
+		}
 		golog.Info("Handshake error", "module", logModule, "conn", &conn.c, "error", err)
 		return nil, err
 	}
